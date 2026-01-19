@@ -9,6 +9,7 @@
 #include "sbi.h"
 #include "timer.h"
 #include "uart.h"
+#include "virq.h"
 
 static void print_opensbi_version(void)
 {
@@ -36,6 +37,13 @@ void main(void)
 {
 	uint64_t ticks_per_second = 10000000ULL;
 	long ret;
+	struct sbi_ret r;
+	register unsigned long a0 asm("a0");
+	uint32_t hartid;
+
+	/* a0 holds hartid on entry from OpenSBI */
+	asm volatile("" : "=r"(a0));
+	hartid = (uint32_t)a0;
 
 	sbi_printf("\nWelcome to OpenSBI bare-metal app!\n");
 	print_opensbi_version();
@@ -44,6 +52,17 @@ void main(void)
 	if (!ret)
 		sbi_printf("Init timer successfully %d ticks/s",
 			   ticks_per_second);
+
+	r = sbi_sse_register(SBI_SSE_EVENT_LOCAL_SOFTWARE,
+			     (uintptr_t)&sse_virq_entry,
+			     (uintptr_t)hartid);
+	sbi_printf("sse_register err=%d val=%d\n", r.error, r.value);
+
+	r = sbi_sse_enable(SBI_SSE_EVENT_LOCAL_SOFTWARE);
+	sbi_printf("sse_enable err=%d val=%d\n", r.error, r.value);
+
+	r = sbi_sse_hart_unmask();
+	sbi_printf("sse_unmask err=%d val=%d\n", r.error, r.value);
 
 	sbi_printf("Enable UART RX interrupt\n");
 	uart_clear_rx();
