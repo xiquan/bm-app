@@ -43,12 +43,15 @@ enum sbi_ext_id {
         SBI_EXT_FWFT = 0x46574654,
         SBI_EXT_MPXY = 0x4D505859,
 
+        SBI_EXT_SSE = 0x535345,
+
         /* Experimentals extensions must lie within this range */
         SBI_EXT_EXPERIMENTAL_START = 0x08000000,
         SBI_EXT_EXPERIMENTAL_END = 0x08FFFFFF,
 
         /* Vendor extensions must lie within this range */
         SBI_EXT_VENDOR_START = 0x09000000,
+        SBI_EXT_VENDOR_VIRQ = 0x0900524d,
         SBI_EXT_VENDOR_END = 0x09FFFFFF,
 };
 
@@ -79,6 +82,27 @@ enum sbi_ext_rfence_fid {
         SBI_EXT_RFENCE_REMOTE_HFENCE_VVMA_ASID,
         SBI_EXT_RFENCE_REMOTE_HFENCE_VVMA,
 };
+
+enum sbi_ext_vendor_virq_fid {
+        SBI_EXT_VENDOR_VIRQ_POP = 0,
+        SBI_EXT_VENDOR_VIRQ_COMPLETE,
+};
+
+enum sbi_ext_sse_fid {
+        SBI_EXT_SSE_READ_ATTR = 0,
+        SBI_EXT_SSE_WRITE_ATTR,
+        SBI_EXT_SSE_REGISTER,
+        SBI_EXT_SSE_UNREGISTER,
+        SBI_EXT_SSE_ENABLE,
+        SBI_EXT_SSE_DISABLE,
+        SBI_EXT_SSE_COMPLETE,
+        SBI_EXT_SSE_INJECT,
+        SBI_EXT_SSE_HART_UNMASK,
+        SBI_EXT_SSE_HART_MASK,
+};
+
+#define SBI_SSE_EVENT_LOCAL_SOFTWARE 0xffff0000UL
+#define SBI_VIRQ_SSE_EVENT_ID   0
 
 enum sbi_ext_hsm_fid {
         SBI_EXT_HSM_HART_START = 0,
@@ -182,6 +206,64 @@ static inline uint64_t sbi_set_timer(uint64_t stime_value)
                 sbi_ecall(SBI_EXT_TIME, SBI_EXT_TIME_SET_TIMER,
                           stime_value, 0, 0, 0);
         return ret.error;
+}
+
+static inline struct sbi_ret sbi_virq_pop(void)
+{
+        return sbi_ecall(SBI_EXT_VENDOR_VIRQ, SBI_EXT_VENDOR_VIRQ_POP,
+                         0, 0, 0, 0);
+}
+
+static inline struct sbi_ret sbi_virq_complete(uint32_t virq)
+{
+        return sbi_ecall(SBI_EXT_VENDOR_VIRQ, SBI_EXT_VENDOR_VIRQ_COMPLETE,
+                         virq, 0, 0, 0);
+}
+
+static inline struct sbi_ret sbi_sse_register(uint32_t event_id,
+                                              uintptr_t handler,
+                                              uintptr_t handler_arg)
+{
+        return sbi_ecall(SBI_EXT_SSE, SBI_EXT_SSE_REGISTER,
+                         event_id, handler, handler_arg, 0);
+}
+
+static inline struct sbi_ret sbi_sse_enable(uint32_t event_id)
+{
+        return sbi_ecall(SBI_EXT_SSE, SBI_EXT_SSE_ENABLE,
+                         event_id, 0, 0, 0);
+}
+
+static inline struct sbi_ret sbi_sse_complete(uint32_t event_id)
+{
+        return sbi_ecall(SBI_EXT_SSE, SBI_EXT_SSE_COMPLETE,
+                         event_id, 0, 0, 0);
+}
+
+static inline struct sbi_ret sbi_sse_hart_unmask(void)
+{
+        return sbi_ecall(SBI_EXT_SSE, SBI_EXT_SSE_HART_UNMASK, 0, 0, 0, 0);
+}
+
+static inline struct sbi_ret sbi_base_probe(uint64_t ext)
+{
+        struct sbi_ret ret = sbi_ecall(SBI_EXT_BASE, SBI_EXT_BASE_PROBE_EXT,
+                                       ext, 0, 0, 0);
+	sbi_printf("EXT: %u [%s], probe res: %d\n", ext,
+                   !ret.value?"Not Supported":"", (long)ret.value);
+
+        return ret;
+}
+
+static inline struct sbi_ret sbi_fid_probe(uint64_t ext, uint64_t fid)
+{
+        struct sbi_ret ret = sbi_ecall(ext, fid, 0, 0, 0, 0);
+
+        sbi_printf("EXT: %u, fid: %u [%s], err:%d, val:%d\n",
+                   ext, fid, (ret.error == -2)?"Not Supported":"",
+                   (long)ret.error, (long)ret.value);
+
+        return ret;
 }
 
 #endif
