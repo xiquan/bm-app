@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include "sbi.h"
 #include "timer.h"
+#include "uart.h"
 
 static void print_opensbi_version(void)
 {
@@ -43,6 +44,10 @@ void main(void)
 	if (!ret)
 		sbi_printf("Init timer successfully %d ticks/s",
 			   ticks_per_second);
+
+	sbi_printf("Enable UART RX interrupt\n");
+	uart_clear_rx();
+	uart_enable_rx_irq();
 
 	while (1)
 		__asm__ volatile ("wfi");
