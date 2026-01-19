@@ -6,6 +6,8 @@
  */
 
 #include <stdint.h>
+#include "csr.h"
+#include "intc.h"
 #include "sbi.h"
 #include "timer.h"
 #include "uart.h"
@@ -45,13 +47,15 @@ void main(void)
 	asm volatile("" : "=r"(a0));
 	hartid = (uint32_t)a0;
 
-	sbi_printf("\nWelcome to OpenSBI bare-metal app!\n");
+	sbi_printf("Welcome to OpenSBI bare-metal app!\n");
 	print_opensbi_version();
 
 	ret = timer_init(ticks_per_second, 0);
 	if (!ret)
-		sbi_printf("Init timer successfully %d ticks/s",
+		sbi_printf("Init timer successfully %d ticks/s\n",
 			   ticks_per_second);
+
+	intc_map_irq(IRQ_UART, UART_HWIRQ);
 
 	r = sbi_sse_register(SBI_SSE_EVENT_LOCAL_SOFTWARE,
 			     (uintptr_t)&sse_virq_entry,
@@ -67,6 +71,12 @@ void main(void)
 	sbi_printf("Enable UART RX interrupt\n");
 	uart_clear_rx();
 	uart_enable_rx_irq();
+
+	// enable_seie();
+	// sbi_printf("stvec=%u\n", csr_read_stvec());
+	// sbi_printf("sie=%u\n", csr_read_sie());
+	// sbi_printf("sstatus=%u\n", csr_read_sstatus());
+	sbi_printf("Setup done. Type keys now to trigger UART interrupts.\n");
 
 	while (1)
 		__asm__ volatile ("wfi");
