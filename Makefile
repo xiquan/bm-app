@@ -19,7 +19,7 @@ LDFLAGS := -nostdlib -Tlink.ld \
            -Wl,-Map=bm-app.map,--gc-sections \
            -Wl,-no-pie
 
-OBJS := start.o bm_app.o sbi.o timer.o
+OBJS := start.o bm_app.o sbi.o timer.o intc.o
 
 #CPPFLAGS := $(if $(BM_M_MODE),-DBM_M_MODE,)
 #CPPFLAGS += $(if $(SBI_V01_SUPPORT),-DCONFIG_RISCV_SBI_V01,)
