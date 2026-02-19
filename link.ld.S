@@ -4,6 +4,8 @@ SECTIONS
 {
 #ifdef BM_M_MODE
   . = 0x80000000;
+#elif BM_LOADER_MODE
+  . = 0x88000000;
 #else
   . = 0x80200000;
 #endif

@@ -23,7 +23,8 @@ OBJS := start.o bm_app.o sbi.o timer.o intc.o virq.o
 
 #CPPFLAGS := $(if $(BM_M_MODE),-DBM_M_MODE,)
 #CPPFLAGS += $(if $(SBI_V01_SUPPORT),-DCONFIG_RISCV_SBI_V01,)
-#CFLAGS += $(CPPFLAGS)
+CPPFLAGS := $(if $(BM_LOADER_MODE),-DBM_LOADER_MODE,)
+CFLAGS += $(CPPFLAGS)
 CFLAGS += -DCONFIG_RISCV_SBI_V01
 CFLAGS += -Iincludes
 
