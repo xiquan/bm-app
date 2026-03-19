@@ -36,7 +36,7 @@ void sse_virq_handler_c(unsigned long hartidx, unsigned long arg)
 		r = sbi_virq_pop();
 		if (r.error) {
 			/* '-2': OpenSBI didn't register VIRQ vendor ecall */
-			sbi_printf("[VIRQ] Pop err=%d val=%d\n", r.error,
+			sbi_printf("[VIRQ] Pop err=%ld val=%ld\n", r.error,
 				   r.value);
 			break;
 		}
@@ -53,15 +53,16 @@ void sse_virq_handler_c(unsigned long hartidx, unsigned long arg)
 		/* Notify OpenSBI for complete */
 		sbi_printf("[VIRQ] Complete IRQ via ecall\n");
 		r = sbi_virq_complete(irq);
-		sbi_printf("[VIRQ] Complete IRQ:%d, ret=%d\n", irq, r.error);
+		sbi_printf("[VIRQ] Complete IRQ:%ld, ret=%ld\n", irq, r.error);
 
 		if (r.error)
 			return;
 	}
 
+	sbi_printf("[VIRQ] SSE complete\n");
 	/* Complete SSE event */
 	r = sbi_sse_complete(SBI_SSE_EVENT_LOCAL_SOFTWARE);
-	sbi_printf("[VIRQ] SSE complete, ret=%d\n", r.error);
+	sbi_printf("[VIRQ] SSE complete, ret=%ld\n", r.error);
 }
 
 __attribute__((naked)) void sse_virq_entry(void)

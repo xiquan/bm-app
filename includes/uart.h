@@ -19,6 +19,8 @@
 #define UART_IER   1
 #define UART_IER_ERBFI (1u << 0)
 
+#define UART_ISR_EXEC_DOMAIN 2
+
 static inline uint8_t mmio_read8(uintptr_t addr)
 {
         return *(volatile uint8_t *)addr;

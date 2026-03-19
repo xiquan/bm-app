@@ -9,6 +9,9 @@
 
 #ifdef CONFIG_RISCV_SBI_V01
 
+extern uint32_t hartid;
+extern uint32_t domainid;
+
 void sbi_console_putchar(char ch)
 {
 	(void)sbi_legacy_ecall(SBI_EXT_0_1_CONSOLE_PUTCHAR,
@@ -59,13 +62,25 @@ void sbi_printf(const char *fmt, ...)
 	va_list ap;
 	va_start(ap, fmt);
 
-	sbi_prints("BM-APP: ");
+	sbi_prints("BM-APP ");
+	sbi_prints("(domain ");
+	sbi_print_unsigned(domainid, 10, 0);
+	sbi_prints(", hart ");
+	sbi_print_unsigned(hartid, 10, 0);
+	sbi_prints("): ");
+
 	while (*fmt) {
 		if (*fmt != '%') {
 			sbi_console_putchar(*fmt++);
 			continue;
 		}
 		fmt++;  // skip '%'
+
+		int long_mod = 0;
+		if (*fmt == 'l') {
+			long_mod = 1;
+			fmt++;
+		}
 
 		switch (*fmt) {
 		case '%':
@@ -87,20 +102,35 @@ void sbi_printf(const char *fmt, ...)
 		}
 		case 'd':
 		case 'i': {
-			int64_t v = va_arg(ap, int64_t);
+			int64_t v;
+
+			if (long_mod)
+				v = va_arg(ap, long);
+			else
+				v = va_arg(ap, int);
 
 			sbi_print_signed(v);
 			break;
 		}
 		case 'u': {
-			uint64_t v = va_arg(ap, uint64_t);
+			uint64_t v;
+
+			if (long_mod)
+				v = va_arg(ap, unsigned long);
+			else
+				v = va_arg(ap, unsigned int);
 
 			sbi_print_unsigned(v, 10, 0);
 			break;
 		}
 		case 'x':
 		case 'X': {
-			uint64_t v = va_arg(ap, uint64_t);
+			uint64_t v;
+
+			if (long_mod)
+				v = va_arg(ap, unsigned long);
+			else
+				v = va_arg(ap, unsigned int);
 
 			sbi_print_unsigned(v, 16, *fmt == 'X');
 			break;

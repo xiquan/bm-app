@@ -43,4 +43,12 @@ static inline void enable_seie(void)
         asm volatile("csrs sstatus, %0" :: "r"(1UL << 1));
 }
 
+static inline void enable_ssie(void)
+{
+        /* sie.SSIE = bit1 */
+        asm volatile("csrs sie, %0" :: "r"(1UL << 1));
+        /* sstatus.SIE = bit1 */
+        asm volatile("csrs sstatus, %0" :: "r"(1UL << 1));
+}
+
 #endif

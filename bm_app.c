@@ -13,6 +13,9 @@
 #include "uart.h"
 #include "virq.h"
 
+uint32_t hartid;
+uint32_t domainid;
+
 static void print_opensbi_version(void)
 {
 	uint32_t spec = (uint32_t)sbi_get_spec_version();
@@ -41,11 +44,15 @@ void main(void)
 	long ret;
 	struct sbi_ret r;
 	register unsigned long a0 asm("a0");
-	uint32_t hartid;
+	register unsigned long a1 asm("a1");
 
 	/* a0 holds hartid on entry from OpenSBI */
 	asm volatile("" : "=r"(a0));
 	hartid = (uint32_t)a0;
+
+	/* use a1 (domain ID) to determine whether we need to enable SSE/UART */
+	asm volatile("" : "=r"(a1));
+	domainid = (uint32_t)a1;
 
 	sbi_printf("Welcome to OpenSBI bare-metal app!\n");
 	print_opensbi_version();
@@ -57,16 +64,21 @@ void main(void)
 
 	intc_map_irq(IRQ_UART, UART_HWIRQ);
 
-	r = sbi_sse_register(SBI_SSE_EVENT_LOCAL_SOFTWARE,
-			     (uintptr_t)&sse_virq_entry,
-			     (uintptr_t)hartid);
-	sbi_printf("sse_register err=%d val=%d\n", r.error, r.value);
+	if (domainid == UART_ISR_EXEC_DOMAIN) {
+		r = sbi_sse_register(SBI_SSE_EVENT_LOCAL_SOFTWARE,
+				(uintptr_t)&sse_virq_entry,
+				(uintptr_t)hartid);
+		sbi_printf("sse_register err=%ld val=%ld\n", r.error, r.value);
 
-	r = sbi_sse_enable(SBI_SSE_EVENT_LOCAL_SOFTWARE);
-	sbi_printf("sse_enable err=%d val=%d\n", r.error, r.value);
+		r = sbi_sse_enable(SBI_SSE_EVENT_LOCAL_SOFTWARE);
+		sbi_printf("sse_enable err=%ld val=%ld\n", r.error, r.value);
 
-	r = sbi_sse_hart_unmask();
-	sbi_printf("sse_unmask err=%d val=%d\n", r.error, r.value);
+		r = sbi_sse_hart_unmask();
+		sbi_printf("sse_unmask err=%ld val=%ld\n", r.error, r.value);
+
+		/* Ensure S-mode software interrupts are enabled for SSE delivery */
+		enable_ssie();
+	}
 
 	sbi_printf("Enable UART RX interrupt\n");
 	uart_clear_rx();
