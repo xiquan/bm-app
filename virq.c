@@ -11,6 +11,8 @@
 #include "uart.h"
 #include "virq.h"
 
+#define VIRQ_INVALID 0xffffffffU
+
 static void handle_one_irq(uint32_t irq)
 {
 	uint32_t hwirq = intc_irq_to_hwirq(irq);
@@ -40,7 +42,7 @@ void sse_virq_handler_c(unsigned long hartidx, unsigned long arg)
 				   r.value);
 			break;
 		}
-		if (!r.value) {
+		if ((uint32_t)r.value == VIRQ_INVALID) {
 			sbi_printf("[VIRQ] No pending IRQ in queue\n");
 			break;
 		}

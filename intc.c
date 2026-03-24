@@ -14,7 +14,7 @@ uint32_t intc_irq_to_hwirq(uint32_t irq)
 {
 	uint32_t hwirq;
 
-	if (!irq || irq >= INTC_MAX_IRQS)
+	if (irq >= INTC_MAX_IRQS)
 		return 0;
 
 	hwirq = irq_to_hwirq[irq];

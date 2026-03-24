@@ -63,6 +63,8 @@ void main(void)
 			   ticks_per_second);
 
 	intc_map_irq(IRQ_UART, UART_HWIRQ);
+	/* VIRQ 0 maps to UART RX in current DT routing. */
+	intc_map_irq(0, UART_HWIRQ);
 
 	if (domainid == UART_ISR_EXEC_DOMAIN) {
 		r = sbi_sse_register(SBI_SSE_EVENT_LOCAL_SOFTWARE,
