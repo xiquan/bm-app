@@ -28,6 +28,33 @@ static inline unsigned long csr_read_stvec(void)
         return v;
 }
 
+static inline unsigned long csr_read_sepc(void)
+{
+        unsigned long v;
+        asm volatile("csrr %0, sepc" : "=r"(v));
+        return v;
+}
+
+
+static inline void csr_write_stvec(unsigned long v)
+{
+        asm volatile("csrw stvec, %0" :: "r"(v));
+}
+
+static inline unsigned long csr_read_scause(void)
+{
+        unsigned long v;
+        asm volatile("csrr %0, scause" : "=r"(v));
+        return v;
+}
+
+static inline unsigned long csr_read_stval(void)
+{
+        unsigned long v;
+        asm volatile("csrr %0, stval" : "=r"(v));
+        return v;
+}
+
 static inline unsigned long csr_read_sip(void)
 {
         unsigned long v;

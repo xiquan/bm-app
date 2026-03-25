@@ -9,5 +9,6 @@
 #define _VIRQ_H
 
 void sse_virq_entry(void);
+void s_trap_entry(void);
 
 #endif

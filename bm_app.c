@@ -42,7 +42,9 @@ void main(void)
 {
 	uint64_t ticks_per_second = 10000000ULL;
 	long ret;
+#ifdef SSE_INUSE
 	struct sbi_ret r;
+#endif
 	register unsigned long a0 asm("a0");
 	register unsigned long a1 asm("a1");
 
@@ -66,10 +68,11 @@ void main(void)
 	/* VIRQ 0 maps to UART RX in current DT routing. */
 	intc_map_irq(0, UART_HWIRQ);
 
+#ifdef SSE_INUSE
 	if (domainid == UART_ISR_EXEC_DOMAIN) {
 		r = sbi_sse_register(SBI_SSE_EVENT_LOCAL_SOFTWARE,
-				(uintptr_t)&sse_virq_entry,
-				(uintptr_t)hartid);
+				     (uintptr_t)&sse_virq_entry,
+				     (uintptr_t)hartid);
 		sbi_printf("sse_register err=%ld val=%ld\n", r.error, r.value);
 
 		r = sbi_sse_enable(SBI_SSE_EVENT_LOCAL_SOFTWARE);
@@ -81,6 +84,11 @@ void main(void)
 		/* Ensure S-mode software interrupts are enabled for SSE delivery */
 		enable_ssie();
 	}
+#endif
+	/* Enable SEIP handling in all domains to trigger VIRQ-driven switch */
+	csr_write_stvec((unsigned long)&s_trap_entry);
+	enable_seie();
+	sbi_printf("SEIP enabled, stvec=%lx\n", csr_read_stvec());
 
 	sbi_printf("Enable UART RX interrupt\n");
 	uart_clear_rx();

@@ -17,6 +17,11 @@ SECTIONS
     *(.rodata*)
   }
 
+  .trap : ALIGN(4)
+  {
+    *(.trap)
+  }
+
   .data : ALIGN(4)
   {
     *(.data*)
