@@ -28,13 +28,16 @@ CFLAGS += $(CPPFLAGS)
 CFLAGS += -DCONFIG_RISCV_SBI_V01
 CFLAGS += -Iincludes
 
-all: bm-app.elf
+all: bm-app.elf bm-app.bin
 
 link.ld: link.ld.S
 	$(CPP) $(CPPFLAGS) -P -o link.ld link.ld.S
 
 bm-app.elf: $(OBJS) link.ld
 	$(CC) $(LDFLAGS) -o $@ $(OBJS)
+
+bm-app.bin: bm-app.elf
+	$(OBJCOPY) -O binary $< $@
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c -o $@ $<
@@ -43,4 +46,4 @@ bm-app.elf: $(OBJS) link.ld
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f *.o bm-app.elf bm-app.map link.ld
+	rm -f *.o bm-app.elf bm-app.bin bm-app.map link.ld
