@@ -53,6 +53,7 @@ enum sbi_ext_id {
         SBI_EXT_VENDOR_START = 0x09000000,
         SBI_EXT_VENDOR_VIRQ = 0x0900524d,
         SBI_EXT_VENDOR_END = 0x09FFFFFF,
+	SBI_EXT_TEST =  0x54455354,
 };
 
 enum sbi_ext_base_fid {
@@ -100,6 +101,9 @@ enum sbi_ext_sse_fid {
         SBI_EXT_SSE_HART_UNMASK,
         SBI_EXT_SSE_HART_MASK,
 };
+
+#define SBI_EXT_SECURE_ENTER 0x0
+#define SBI_EXT_SECURE_EXIT  0x1
 
 #define SBI_SSE_EVENT_LOCAL_SOFTWARE 0xffff0000UL
 #define SBI_VIRQ_SSE_EVENT_ID   0
@@ -218,6 +222,12 @@ static inline struct sbi_ret sbi_virq_complete(uint32_t virq)
 {
         return sbi_ecall(SBI_EXT_VENDOR_VIRQ, SBI_EXT_VENDOR_VIRQ_COMPLETE,
                          virq, 0, 0, 0);
+}
+
+static inline struct sbi_ret sbi_domain_secure_ex(void)
+{
+	return	sbi_ecall(SBI_EXT_TEST, SBI_EXT_SECURE_EXIT,
+			  0, 0, 0, 0);
 }
 
 static inline struct sbi_ret sbi_sse_register(uint32_t event_id,

@@ -10,7 +10,7 @@ CPP = $(CC) -E
 # CFLAGS: -ffreestanding -nostdlib -fno-builtin -fno-pie -fno-stack-protector
 # LDFLAGS: -nostdlib -Tlink.ld -Wl,-no-pie
 CFLAGS  := -Os -g \
-           -march=rv64gc -mabi=lp64d -mcmodel=medany \
+           -march=rv64gcv -mabi=lp64d -mcmodel=medany \
            -ffreestanding -nostdlib -fno-builtin \
            -fno-pie -fno-stack-protector \
            -Wall -Wextra
